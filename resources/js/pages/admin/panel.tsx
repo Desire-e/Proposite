@@ -1,7 +1,7 @@
 
 import { 
     ArrowRight, BookOpen, FileQuestion,
-    Flag, Link2, ShieldCheck, Users, BookOpenCheck,
+    Flag, ShieldCheck, Users, BookOpenCheck
 } from 'lucide-react'
 
 import AppLayout from '@/layouts/AppLayout';
@@ -236,22 +236,22 @@ export default function Panel(
                                     py-3 text-left text-sm font-semibold text-foreground transition 
                                     hover:bg-secondary hover:text-secondary-foreground"
                                 >
-                                    <FileQuestion className="size-4 text-primary" />
+                                    <FileQuestion className="size-4" />
                                     Crear test
-                                    <span className="ml-auto">→</span>
+                                    <ArrowRight className='size-4'/>
                                 </Link>
 
                                 {/* TODO. */}
-                                <button
+                                {/* <button
                                     type="button"
                                     className="flex items-center gap-3 rounded-xl bg-white px-4 
                                     py-3 text-left text-sm font-semibold text-foreground transition
                                     hover:bg-secondary hover:text-secondary-foreground"
                                 >
-                                    <Link2 className="size-4 text-primary" />
+                                    <Link2 className="size-4" />
                                     Añadir recurso legal
-                                    <span className="ml-auto">→</span>
-                                </button>
+                                    <ArrowRight className='size-4'/>
+                                </button> */}
                             </div>
                         </section>
 

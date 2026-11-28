@@ -167,15 +167,17 @@ export default function OpositoresList(
 
 
                                 <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                                    <Link
-                                        href={route('opositores.show', user.id)}
-                                        className="flex items-center min-h-10 rounded-lg border border-border 
-                                        px-4 p-0 text-sm font-semibold transition hover:border-primary 
-                                        hover:border-tertiary-foreground! bg-tertiary text-tertiary-foreground 
-                                        disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                        Ver perfil
-                                    </Link>
+                                    {!user.baneado && 
+                                        <Link
+                                            href={route('opositores.show', user.id)}
+                                            className="flex items-center min-h-10 rounded-lg border border-border 
+                                            px-4 p-0 text-sm font-semibold transition hover:border-primary 
+                                            hover:border-tertiary-foreground! bg-tertiary text-tertiary-foreground 
+                                            disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            Ver perfil
+                                        </Link>
+                                    }
 
                                     <button
                                         type="button"
