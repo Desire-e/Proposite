@@ -68,12 +68,13 @@ class Reporte extends Model {
     // Relaciones
 
     /**
-     * Polymorphic Many to Many Relationships
+     * Elemento reportado (Publicacion, Comentario o Usuario).
+     * Lado inverso de la relación polimórfica uno a muchos: morphMany (en el
+     * modelo reportado) devuelve sus reportes, morphTo devuelve el reportado.
+     * withTrashed() incluye reportables eliminados.
+     * 
      * https://laravel.com/framework/docs/12.x/eloquent-relationships#one-to-many-polymorphic-relations
      */
-    
-    // morphTo($relationName, $type, $id, [$ownerKey]) es el destino - dado un reporte, te devuelve el objeto reportado
-    // morphMany es el lado inverso - dada una publicación, te devuelve todos sus reportes.
     public function reportable(): MorphTo {
         return $this->morphTo(
             'reportable', 

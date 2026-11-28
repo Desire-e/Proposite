@@ -18,26 +18,21 @@ class OposicionPolicy
     }
 
     /**
+     * No usada por el momento (futuro: superadministrador)
+     * 
      * Eliminar @param Oposicion
-     * No permite borrar una oposición que tenga usuarios.
-     * Evita que un opositor quede sin oposición y se disparen fallos.
+     * No permite borrar una oposición con usuarios: evita que un 
+     * opositor quede sin oposición y se disparen fallos.
      */
     public function delete(Usuario $usuario, Oposicion $oposicion): Response
     {
-        if ($oposicion->trashed()) {
-            return Response::deny('Esta oposición ya está eliminada.');
-        }
-
+        if ($oposicion->trashed()) return Response::deny('Esta oposición ya está eliminada.');
+        
         $numUsuarios = $oposicion->usuarios()->count();
 
         return $numUsuarios > 0
             ? Response::deny("La oposición no se puede eliminar: tiene {$numUsuarios} opositores inscritos.")
             : Response::allow();
     }
-
-
-    /**
-     * Crear @param Oposicion
-     */
 
 }

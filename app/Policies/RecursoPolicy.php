@@ -25,7 +25,7 @@ class RecursoPolicy
      */
     public function create(Usuario $usuario, Tema $tema): Response
     {
-        return $this->moderaTema($usuario, $tema);
+        return $this->visibleParaUsuario($usuario, $tema);
     }
 
     /**
@@ -33,7 +33,7 @@ class RecursoPolicy
      */
     public function delete(Usuario $usuario, Recurso $recurso): Response
     {
-        return $this->moderaTema($usuario, $recurso->temario);
+        return $this->visibleParaUsuario($usuario, $recurso->temario);
     }
 
     /**
@@ -41,14 +41,16 @@ class RecursoPolicy
      */
     public function update(Usuario $usuario, Recurso $recurso): Response
     {
-        return $this->moderaTema($usuario, $recurso->temario);
+        return $this->visibleParaUsuario($usuario, $recurso->temario);
     }
     
     
-    private function moderaTema(Usuario $usuario, Tema $tema): Response
+    /**
+     * Solo visible para admin (before) si el tema es de misma oposición que modera
+     */
+    private function visibleParaUsuario(Usuario $usuario, Tema $tema): Response
     {
-        return $usuario->esAdmin()
-            && $usuario->oposicion_moderada_id === $tema->oposicion_id
+        return $usuario->oposicion_moderada_id === $tema->oposicion_id
             ? Response::allow()
             : Response::denyAsNotFound();
     }
