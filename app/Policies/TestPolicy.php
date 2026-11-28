@@ -77,20 +77,37 @@ class TestPolicy
     private function visibleParaUsuario(Usuario $usuario, Test|OpcionRespuesta|Pregunta $model): bool
     {
         $oposicionId = $usuario->comunidad()->id;
-        $admin = $usuario->esAdmin();
 
-        if ($model instanceof Test) {
-            $mismaOposicion = $oposicionId === $model->temario->oposicion_id;
-        }
-        else if ($model instanceof Pregunta) {
-            $mismaOposicion = $oposicionId === $model->test->temario->oposicion_id;
-        }
-        else {
-            $mismaOposicion = $oposicionId === $model->pregunta->test->temario->oposicion_id; 
-        }
+        // Admin: ve también eliminados de su oposición moderada
+        if ($usuario->esAdmin()) return $this->oposicionConEliminados($model) === $oposicionId;
+        
 
-        return $admin 
-            ?  $mismaOposicion
-            : !$model->trashed() && $mismaOposicion;
+        // Opositor: nada eliminado, ni el elemento ni ningún padre
+        if ($model->trashed()) return false;
+
+
+        $oposicionModelo = match (true) {
+            $model instanceof Test => $model->temario?->oposicion_id,
+            $model instanceof Pregunta => $model->test?->temario?->oposicion_id,
+            default => $model->pregunta?->test?->temario?->oposicion_id,
+        };
+
+        return $oposicionModelo === $oposicionId;
+    }
+
+
+    /**
+     * Oposición del elemento incluyendo padres eliminados (solo admin)
+     */
+    private function oposicionConEliminados(Test|OpcionRespuesta|Pregunta $model): int|string|null
+    {
+        $test = match (true) {
+            $model instanceof Test => $model,
+            $model instanceof Pregunta => $model->test()->withTrashed()->first(),
+            default => $model->pregunta()->withTrashed()->first()
+                ?->test()->withTrashed()->first(),
+        };
+
+        return $test?->temario()->withTrashed()->value('oposicion_id');
     }
 }
