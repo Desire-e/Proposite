@@ -24,24 +24,19 @@ class IntentoTestPolicy
     }
 
     /**
-     * Opositor: solo puede ver sus propios intentos, en su oposición
+     * Opositor: solo puede ver sus propios intentos, en su oposición, y de tests no eliminados
      * Admin: solo puede ver sus propios intentos, en la oposición que modera
      */
     private function visibleParaUsuario(Usuario $usuario, IntentoTest|Test $model): bool
     {
         $oposicionId = $usuario->comunidad()->id;
-        
-        if ($model instanceof Test) {
-            $test = $model;
-            return !$test->trashed() && 
-                $oposicionId === $test->temario->oposicion_id;
-        }
-        else {
-            $intentoTest = $model;
-            return !$intentoTest->trashed()
-                // solo puede ver sus propios intentos
-                && $usuario->id === $intentoTest->usuario_id
-                && $oposicionId === $intentoTest->test->temario->oposicion_id;
-        }
+
+        if ($model->trashed()) return false;
+
+        return match (true) {
+            $model instanceof Test => $oposicionId === $model->temario->oposicion_id,
+            default => $usuario->id === $model->usuario_id
+                && $oposicionId === $model->test->temario->oposicion_id,
+        };
     }
 }
