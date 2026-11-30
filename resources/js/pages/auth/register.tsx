@@ -265,9 +265,11 @@ export default function Register({
                                 <span>
                                     Acepto los{' '}
                                     <AccentText underline={true}>
-                                        <a href="#terminos">
-                                            Términos y condiciones.
-                                        </a>
+                                        <Link href={route('terminos')}>Términos y condiciones</Link>
+                                    </AccentText>{' '}
+                                        y {' '}
+                                    <AccentText underline={true}>
+                                        <Link href={route('privacidad')}>la Política de privacidad.</Link>
                                     </AccentText>
                                 </span>
                             </label>
