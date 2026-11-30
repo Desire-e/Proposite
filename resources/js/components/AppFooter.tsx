@@ -1,11 +1,28 @@
-
-
 import { ArrowUpRight } from "lucide-react"
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import AppLogo from "./AppLogo";
 
+import { type SharedData } from '@/types';
+
 export function AppFooter() {
-  return (
+
+    const page = usePage<SharedData>();
+    const { auth } = page.props;
+    const user = auth?.user ?? null;
+
+    const exploraItems = user 
+    ? [
+        { title:'Foro de opositores', url: '/foro' },
+        { title:'Temario de la oposición', url: '/temario' },
+        { title:'Tests disponibles', url: '/tests' }
+    ]
+    : [
+        { title:'Cómo funciona', url: '/#como-funciona' },
+        { title:'Cómo empezar', url: '/#como-empezar' }
+    ]
+
+
+    return (
     <footer className="border-t border-tertiary-foreground/40 bg-tertiary-foreground text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
             <div>
@@ -17,9 +34,9 @@ export function AppFooter() {
 
                 <Link
                     className="mt-5 inline-block text-sm text-secondary transition hover:text-white" 
-                    href="mailto:hola@proposite.es"
+                    href="mailto:info@proposite.es"
                 >
-                    hola@proposite.es
+                    info@proposite.es
                 </Link>
             </div>
 
@@ -28,12 +45,15 @@ export function AppFooter() {
                     Explora
                 </h2>
                 <div className="mt-4 flex flex-col items-start gap-3 text-sm text-tertiary">
-                    <Link className="inline-flex items-center gap-1 hover:text-white" href="#como-funciona">
-                        Cómo funciona <ArrowUpRight size={14} />
-                    </Link>
-                    <Link className="inline-flex items-center gap-1 hover:text-white" href="#como-empezar">
-                        Cómo empezar <ArrowUpRight size={14} />
-                    </Link>
+                    {exploraItems.map((item)=>(
+                        <Link className="inline-flex items-top gap-1 hover:text-white" href={item.url}>
+                            {item.title} <ArrowUpRight size={10} />
+                        </Link>                        
+                    ))}
+
+                    {/* <Link className="inline-flex items-top gap-1 hover:text-white" href="#como-empezar">
+                        Cómo empezar <ArrowUpRight size={10} />
+                    </Link> */}
                 </div>
             </div>
 
@@ -43,9 +63,12 @@ export function AppFooter() {
                 </h2>
                 
                 <div className="mt-4 flex flex-col gap-3 text-sm text-[color:var(--tertiary)]">
-                    <Link className="hover:text-white" href="#privacidad">Privacidad</Link>
-                    <Link className="hover:text-white" href="#terminos">Términos y condiciones</Link>
-                    <span>Hecho para opositores, por opositores.</span>
+                    <Link className="inline-flex items-top gap-1 hover:text-white" href={route('privacidad')}>
+                        Política de privacidad <ArrowUpRight size={10} />
+                    </Link>
+                    <Link className="inline-flex items-top gap-1 hover:text-white" href={route('terminos')}>
+                        Términos y condiciones <ArrowUpRight size={10} />
+                    </Link>
                 </div>
             </div>
         </div>
