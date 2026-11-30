@@ -28,7 +28,7 @@ use App\Http\Controllers\Admin\TestsController as AdminTestsController;
  *****************************/
 
 // ==================
-// Inicio
+// Inicio y páginas legales
 // ==================
 
 Route::get('/', function () {
@@ -62,6 +62,12 @@ Route::middleware('auth')->get('/dashboard', function () {
         : redirect()->route('perfil.show');
     
 })->name('dashboard');
+
+
+Route::get('/privacidad', function () { return Inertia::render('politica-privacidad');})
+    ->name('privacidad');
+Route::get('/terminos', function () { return Inertia::render('terminos-condiciones');})
+    ->name('terminos');
 
 // ==================
 // Generales autenticado

@@ -1,9 +1,6 @@
 import { type NavItem, type SharedData } from '@/types';
-
 import { useEffect, useState } from "react";
-
 import { ArrowRight, Menu, X, LogOut } from "lucide-react"
-
 import UserAvatar from './ui/UserAvatar';
 
 import { Icon } from '@/components/icon';
@@ -34,9 +31,10 @@ export const adminMainNavItems: NavItem[] = [
 export function AppHeader() {
     const page = usePage<SharedData>();
     const { auth } = page.props;
+    const user = auth?.user ?? null;
 
-    const esAdmin = auth.user?.rol === "administrador";
-    const generalItems = !auth.user ? mainNavItems : authMainNavItems;
+    const esAdmin = user?.rol === "administrador";
+    const generalItems = !user ? mainNavItems : authMainNavItems;
     const adminItems = esAdmin ? adminMainNavItems : [];
     
     // Lista plana para el observer y para isItemActive
@@ -92,7 +90,7 @@ export function AppHeader() {
         sections.forEach((section) => observer.observe(section));
 
         return () => observer.disconnect();
-    }, [currentPath, auth.user, esAdmin]);
+    }, [currentPath, user, esAdmin]);
 
 
 
@@ -193,7 +191,7 @@ export function AppHeader() {
 
                 {/* -- Desktop right navigation -- */}
 
-                {(!auth.user ? (
+                {(!user ? (
                     <div className="hidden items-center gap-3 lg:flex">
                         <Link 
                             href="/login"
@@ -214,7 +212,7 @@ export function AppHeader() {
                     </div>
                 ) : (
                     <div className="hidden items-center gap-7 lg:flex">
-                        <UserAvatar size='md' userId={auth.user.id} username={auth.user.name} />
+                        <UserAvatar size='md' userId={user.id} username={user.name} />
 
                         <Link className="flex items-center gap-2 cursor-pointer" method="post" href={route('logout')} as="button">
                             <Icon iconNode={LogOut} className="h-4 w-4" />
@@ -272,14 +270,14 @@ export function AppHeader() {
             {/* Cabecera del panel */}
             <div className="flex min-h-20 items-top justify-between border-b border-border p-5">
                 
-                {(!auth.user ? (
+                {(!user ? (
                     <span className="font-heading text-2xl font-bold">
                         proposite
                     </span>
                 ) : (
                     <div className='flex min-w-0 gap-3 items-center'>
-                        <UserAvatar size='md' userId={auth.user.id} username={auth.user.name} /> 
-                        <p className='font-semibold min-w-0 break-words text-lg'>{auth.user.name}</p>
+                        <UserAvatar size='md' userId={user.id} username={user.name} /> 
+                        <p className='font-semibold min-w-0 break-words text-lg'>{user.name}</p>
                     </div>
                 ))}
 
@@ -306,7 +304,7 @@ export function AppHeader() {
 
             {/* Acciones inferiores */}
             <div className="flex flex-col gap-3 border-t border-slate-200 p-5">
-                {auth.user ? (<>
+                {user ? (<>
                     <Link 
                         className="flex items-center gap-2 cursor-pointer text-sm" 
                         method="post" 
