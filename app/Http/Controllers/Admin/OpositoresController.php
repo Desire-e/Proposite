@@ -82,6 +82,6 @@ class OpositoresController extends Controller
         $usuario->save();
         $usuario->delete();
         
-        return back();
+        return to_route('admin.usuarios.index');
     }
 }

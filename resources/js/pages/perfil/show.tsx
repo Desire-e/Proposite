@@ -4,7 +4,7 @@ import UserAvatar from "@/components/ui/UserAvatar";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { StatCard } from "@/components/ui/StatCard";
 import { AccionesContenido } from '@/components/AccionesContenido';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 import { publishedSince } from '@/lib/dates';
 import { useUntilNow } from '@/hooks/use-until-now';
@@ -12,7 +12,8 @@ import { formatMY } from "@/lib/dates";
 
 import { ReportModal } from "@/components/ReportModal";
 import { useReport } from "@/hooks/use-report";
-
+import { type SharedData } from '@/types';
+import { router } from '@inertiajs/react';
 
 type Oposicion = {
     nombre: string;
@@ -59,9 +60,9 @@ type UserProfile = {
 };
 
 
-type PerfilProps = { user: UserProfile; es_propio: boolean };
+type PerfilProps = { usuario: UserProfile; es_propio: boolean };
 
-export default function Perfil({ user, es_propio }: PerfilProps) {
+export default function Perfil({ usuario, es_propio }: PerfilProps) {
 
     /**
      * Reportar usuario
@@ -72,7 +73,7 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
     /**
      * Mensaje de porcentaje de progreso de temario
      */
-    const { porcentaje } = user.progreso;
+    const { porcentaje } = usuario.progreso;
 
     const mensajeProgreso = porcentaje < 30
         ? (es_propio ? 'Sigamos avanzando' : 'Está empezando')
@@ -84,10 +85,36 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
     /** Hook propio para actualizar desde cuando se publicó comentario/publicacion */
     const untilNow = useUntilNow();
 
+    
+    
+    const page = usePage<SharedData>();
+    const { auth } = page.props;
+    const user = auth?.user ?? null;
+
+    const esAdmin = user?.rol === "administrador";
+
+    const updateBan = ({usuarioId, /*baneado*/}: {usuarioId: string, /*baneado: boolean*/}): void => {
+        
+        // if (baneado) {
+        //     router.patch(
+        //         route('admin.usuarios.recover', { usuario: usuarioId }),
+        //         { },
+        //         { preserveScroll: true }
+        //     );
+        //     return;
+        // }
+
+        router.delete(
+            route('admin.usuarios.ban', { usuario: usuarioId }),
+            { 
+                preserveScroll: true,
+            }
+        );
+    }
 
     return (
 
-        <AppLayout headTitle={es_propio ? "Perfil | Proposite" : `${user.name} | Proposite`}>
+        <AppLayout headTitle={es_propio ? "Perfil | Proposite" : `${usuario.name} | Proposite`}>
 
             {/* Modal reportar usuario */}
             <ReportModal report={reportUsuario} title="Reportar usuario" />
@@ -104,26 +131,26 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                                 <UserAvatar
                                     size="lg"
                                     className="md:row-span-2"
-                                    username={user.name}
+                                    username={usuario.name}
                                 />
 
                                 <h1 className="min-w-0 break-words font-heading text-3xl font-bold leading-tight
                                     tracking-[-0.06em] md:self-end md:text-4xl">
-                                    {user.name}
+                                    {usuario.name}
                                 </h1>
 
                                 <p className="col-span-2 flex items-center gap-2 text-sm font-bold text-primary
                                     md:col-span-1 md:col-start-2 md:self-start">
                                     <GraduationCap className="size-4 shrink-0" />
-                                    {user.oposicion.nombre}
+                                    {usuario.oposicion.nombre}
                                 </p>
                             </div>
 
                             <div className="flex flex-col gap-2 text-sm">
 
-                                {user.biografia &&
+                                {usuario.biografia &&
                                     <p className="mb-3 mt-3 leading-relaxed text-neutral-foreground">
-                                        {user.biografia}
+                                        {usuario.biografia}
                                     </p>
                                 }
 
@@ -131,27 +158,28 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                                 {/* Fecha registro, convocatoria */}
                                 <div className="flex flex-col gap-2 text-neutral-foreground sm:flex-row sm:gap-5">
                                     <span className="flex items-center gap-2 mt-2">
-                                        <CalendarDays size={15} /> En Proposite desde {formatMY(user.signed_up_at)}
+                                        <CalendarDays size={15} /> En Proposite desde {formatMY(usuario.signed_up_at)}
                                     </span>
 
-                                    {user.anio_convocatoria &&
+                                    {usuario.anio_convocatoria &&
                                     
                                     <span className="flex items-center gap-2">
-                                        <Target size={15} /> Convocatoria {user.anio_convocatoria}
+                                        <Target size={15} /> Convocatoria {usuario.anio_convocatoria}
                                     </span>}
                                 </div>
                             </div>
                         </div>
 
-                        {/* Solo puede verlo el usuario si no es su propio perfil */}
-                        {!es_propio ? (
+                        {/* Solo puede verlo el usuario si no es su propio perfil y no es admin*/}
+                        {!es_propio && !esAdmin && 
                             <div className="absolute right-5 md:right-10 top-3 md:top-6">
                                 <AccionesContenido
                                     esAutor={false}
-                                    onReportar={() => reportUsuario.open(user.id)}
+                                    onReportar={() => reportUsuario.open(usuario.id)}
                                 />
                             </div>
-                        ) : (
+                        }
+                        {es_propio && !esAdmin &&
                             <Link
                                 href={route('perfil.edit')}
                                 className="inline-flex w-max md:w-auto shrink-0 items-center gap-2 rounded-lg border border-border 
@@ -159,7 +187,24 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                             >
                                 <Edit3 size={15} /> Editar perfil
                             </Link>
-                        )}
+                        }
+                        {/* Si es admin, ve banear */}
+                        {esAdmin &&
+                            <button
+                                type="button"
+                                onClick={() =>{
+                                    updateBan({
+                                        usuarioId: usuario.id, 
+                                        // baneado: usuario.baneado !== null
+                                    });
+                                }}
+                                className="min-h-10 rounded-lg border border-error-foreground! px-4 p-0 text-sm font-semibold 
+                                transition hover:border-primary hover:text-error hover:bg-error-foreground 
+                                bg-error text-error-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {user.baneado ? 'Revocar baneo' : 'Banear'}
+                            </button>
+                        }
 
                     </div>
                 </SectionCard>
@@ -177,12 +222,12 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                             <div 
                                 style={{
                                     background: `radial-gradient(circle at center, #fff 62%, transparent 63%), 
-                                    conic-gradient(var(--primary) ${user.progreso.porcentaje}%, var(--tertiary) 0%)`,
+                                    conic-gradient(var(--primary) ${usuario.progreso.porcentaje}%, var(--tertiary) 0%)`,
                                 }}
                                 className="flex flex-col size-23 shrink-0  items-center justify-center 
                                 rounded-full text-primary md:size-27">
                                 <span className="font-heading text-xl font-bold md:text-2xl">
-                                    {user.progreso.porcentaje}%
+                                    {usuario.progreso.porcentaje}%
                                 </span>
                                 <span className="mt-0.5 text-xs text-neutral-foreground">
                                     completado
@@ -195,8 +240,8 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                                 </span>
 
                                 <p className="mb-3 mt-2 text-sm leading-relaxed text-neutral-foreground">
-                                    {es_propio ? 'Has estudiado' : `${user.name} ha estudiado`}{' '}
-                                    {user.progreso.temas_estudiados} de {user.progreso.total_temas} temas del temario oficial.
+                                    {es_propio ? 'Has estudiado' : `${usuario.name} ha estudiado`}{' '}
+                                    {usuario.progreso.temas_estudiados} de {usuario.progreso.total_temas} temas del temario oficial.
                                 </p>
                             </div>
                         </div>
@@ -209,13 +254,13 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                         className="md:p-6"
                     >
                         <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-2.5">
-                            <StatCard variant="tile" value={user.estadisticas.nota_media} label="Nota media" />
-                            <StatCard variant="tile" value={user.estadisticas.tests_realizados} label="Tests realizados" />
-                            <StatCard variant="tile" value={user.estadisticas.tests_aprobados} label="Tests aprobados" />
+                            <StatCard variant="tile" value={usuario.estadisticas.nota_media} label="Nota media" />
+                            <StatCard variant="tile" value={usuario.estadisticas.tests_realizados} label="Tests realizados" />
+                            <StatCard variant="tile" value={usuario.estadisticas.tests_aprobados} label="Tests aprobados" />
                         </div>
 
                         <div className="mt-5 flex items-center gap-2 border-t border-border pt-4 text-xs text-neutral-foreground">
-                            {user.tema_mas_fuerte ? 
+                            {usuario.tema_mas_fuerte ? 
                             (<>
                                 <Trophy size={16} className="shrink-0 text-secondary" />
                                 <span>
@@ -224,7 +269,7 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                                         'Su tema más fuerte es '
                                     }
                                     <span className="font-bold text-primary">
-                                        {user.tema_mas_fuerte.titulo.slice(0, user.tema_mas_fuerte.titulo.indexOf('.'))}
+                                        {usuario.tema_mas_fuerte.titulo.slice(0, usuario.tema_mas_fuerte.titulo.indexOf('.'))}
                                     </span>
                                 </span>
                             </>) : (
@@ -243,8 +288,8 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                         className={es_propio ? 'md:p-6' : 'md:p-6 lg:col-span-2'}
                     >
                         <div className="my-6 flex flex-col gap-5">
-                            {user.actividad_reciente.length > 0 ? (
-                            user.actividad_reciente.map((actividad) =>{
+                            {usuario.actividad_reciente.length > 0 ? (
+                            usuario.actividad_reciente.map((actividad) =>{
                                 
                                 const esComentario = actividad.tipo === 'comentario';
                                 
@@ -304,7 +349,7 @@ export default function Perfil({ user, es_propio }: PerfilProps) {
                                 </span>
 
                                 <h2 className="mt-5 max-w-[220px] font-heading text-xl font-bold tracking-[-0.04em]">
-                                    {user.oposicion.nombre}
+                                    {usuario.oposicion.nombre}
                                 </h2>
                                 <p className="mb-5 mt-3 max-w-[280px] text-sm leading-relaxed text-primary-foreground/70">
                                     Comparte avances, resuelve dudas y encuentra a otros opositores.
