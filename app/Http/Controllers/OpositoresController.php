@@ -31,7 +31,7 @@ class OpositoresController extends Controller
         Gate::authorize('view', $usuario);
 
         return Inertia::render('perfil/show', [
-            'user' => $this->perfil->datosPerfil($usuario),
+            'usuario' => $this->perfil->datosPerfil($usuario),
             'es_propio' => false,
         ]);
     }

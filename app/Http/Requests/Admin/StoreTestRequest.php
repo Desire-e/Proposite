@@ -93,7 +93,7 @@ class StoreTestRequest extends FormRequest
 
             // Preguntas
             'preguntasOpciones.min' => 'El test debe tener al menos :min :attribute.',
-            'preguntasOpciones.max' => 'El test debe tener al menos :max :attribute.',
+            'preguntasOpciones.max' => 'El test debe tener como máximo :max :attribute.',
 
             // Opciones
             'preguntasOpciones.*.enunciado.required' => 'El :attribute es obligatorio.',
