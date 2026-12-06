@@ -29,7 +29,7 @@ class PerfilController extends Controller
     public function show(Request $request): Response
     {
         return Inertia::render('perfil/show', [
-            'user' => $this->perfil->datosPerfil($request->user()),
+            'usuario' => $this->perfil->datosPerfil($request->user()),
             'es_propio' => true,
         ]);
     }
