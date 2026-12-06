@@ -202,7 +202,7 @@ export default function Perfil({ usuario, es_propio }: PerfilProps) {
                                 transition hover:border-primary hover:text-error hover:bg-error-foreground 
                                 bg-error text-error-foreground disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {user.baneado ? 'Revocar baneo' : 'Banear'}
+                                Banear
                             </button>
                         }
 
