@@ -48,20 +48,24 @@ export function ComentarioCard({ comentario, id, onEliminar, onReportar }: Comen
                         <p className="mt-3 text-sm leading-7 text-neutral-foreground">
                             {comentario.contenido}
                         </p>
+
+                        {esAdmin && (
+                        <div className="relative z-10 shrink-0 mt-4">
+
+                            <EliminarButton onEliminar={onEliminar} />
+                        </div>
+                        )}
                     </div>
                 </div>
+                {!esAdmin && (
                 <div className="relative z-10 shrink-0">
-                {esAdmin ? (
-                    <EliminarButton onEliminar={onEliminar} />
-                ) : (
                     <AccionesContenido
                         esAutor={esAutor}
                         onEliminar={onEliminar}
                         onReportar={onReportar}
                     />
-                )}
                 </div>
-
+                )}
             </div>
         </SectionCard>
     );
