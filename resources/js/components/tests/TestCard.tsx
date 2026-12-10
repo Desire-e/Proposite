@@ -61,7 +61,7 @@ export function TestCard({ test, esAdmin = false, onEliminar, onEditar }: TestCa
 
 
 
-                <div className='flex gap-2 items-center'>
+                <div className='flex flex-wrap gap-2 items-center'>
                     <Link
                         href={route('tests.show', test.id)}
                         className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5
