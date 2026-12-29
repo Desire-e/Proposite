@@ -10,7 +10,9 @@ Proyecto final de CFGS en Desarrollo de Apliacaciones Web (DAW), desarrollado co
 
 ## Demo
 
-La apliación web se desplegó en AWS Academy Learner Lab para la defensa del proyecto. Ese entono detiene el servidor cuando la sesión del laboratorio del alumnado termina, por lo que no hay una demo permanente aún. Mientras tanto, puede ejecutarlo en local siguiendo los pasos descritos más abajo. 
+La apliación web se desplegó en AWS Academy Learner Lab para la defensa del proyecto. Ese entono detiene el servidor cuando la sesión del laboratorio del alumnado termina, por lo que no hay una demo permanente aún. Mientras tanto, puede ver la web en este video de demostración, o ejecutar el proyecto en local siguiendo los pasos descritos más abajo. 
+
+[Video de la demo](https://youtu.be/16SvpM81S5w)
 
 ---
 
