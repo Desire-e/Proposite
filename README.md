@@ -16,7 +16,7 @@ Final project of the Higher Vocational Training in Web Application Development (
 
 The app was deployed on AWS Academy Learner Lab for the project defence. That environment stops the server when the lab session ends, so there is no permanent public demo yet. In the meantime, you can view the website with this demo video, or you can run the project locally by following the steps below.
 
-[Video de la demo](https://youtu.be/16SvpM81S5w)
+[Demo video](https://youtu.be/16SvpM81S5w)
 
 ---
 
